@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -6696,6 +6697,48 @@ th{color:var(--mu);font-weight:700}
   if (typeof setTheme === 'function') setTheme(document.documentElement.dataset.theme || 'light');
 })();
 </script>
+<style id="login-hp">
+/* #ptr tidak boleh pernah terlihat di luar mode tarik-muat-ulang */
+#ptr{position:fixed;top:-100px;left:50%;opacity:0;pointer-events:none}
 
+@media(max-width:820px){
+  /* tombol tema di pojok, aman dari notch */
+  #tm{top:max(12px,env(safe-area-inset-top));right:14px}
+
+  /* kartu login: lebar penuh, jarak atas mengikuti tinggi layar */
+  #login{
+    max-width:420px;
+    margin:clamp(56px,16dvh,140px) 16px 32px;
+    padding:28px 20px 22px;
+    border-radius:28px;
+  }
+  @media(min-width:460px){#login{margin-left:auto;margin-right:auto}}
+
+  #login h2{font-size:28px;margin-bottom:8px}
+  #login p.mu{font-size:14px;line-height:1.5;margin-bottom:20px}
+
+  /* isian dan tombol nyaman disentuh */
+  #login input{height:52px;min-height:52px;font-size:16px;padding:0 18px;
+    border-radius:26px!important;margin-bottom:12px}
+  #login .pw{margin-bottom:12px}
+  #login .pw input{padding-right:56px!important;margin-bottom:0}
+  #login .pw button{width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;right:8px!important}
+  #login .pw button svg{width:20px!important;height:20px!important}
+  #login>button{height:52px;min-height:52px;font-size:15px;border-radius:26px!important}
+  #login #lpin{margin-top:10px}
+  #login #lerr{min-height:20px;margin:12px 0 0;font-size:13.5px}
+}
+</style>
+<script>
+(function(){
+  var b=document.querySelector('#login .pw button');
+  if(b&&!b.innerHTML.trim())b.innerHTML=ic('eye');
+  var u=document.getElementById('lu');
+  if(u){u.setAttribute('autocomplete','username');u.setAttribute('enterkeyhint','next');}
+  var p=document.getElementById('lp');
+  if(p)p.setAttribute('enterkeyhint','go');
+})();
+</script>
 </body>
 </html>
