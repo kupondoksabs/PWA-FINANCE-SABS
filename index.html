@@ -30,7 +30,7 @@ a{color:var(--ac)}
 #side h1{font-size:20px;font-weight:500;margin:0}#side small{display:block;color:var(--mu);font-size:12px}
 .gh{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:28px;color:var(--tx);cursor:pointer;margin-bottom:2px;user-select:none}.gh:hover{background:color-mix(in srgb,var(--tx) 8%,transparent)}.gh .ch{margin-left:auto;transition:transform .2s;opacity:.6}.gh.op .ch{transform:rotate(90deg)}.gh.act{color:var(--ac)}.gh.act b{font-weight:700}
 .subs{display:none;margin:0 0 6px 18px;padding-left:6px;border-left:2px solid var(--ln)}.subs.op{display:block}#side a.sb{height:42px;font-size:13px;margin-bottom:1px}#side a.sb .i{width:18px;height:18px}
-#side a.mn{border:1px dashed var(--ln);margin-bottom:12px}#side a.mn .i{transition:transform .2s}#app.cl #side a.mn .i{transform:rotate(180deg)}
+#side a.mn{border:0;margin:0}#app.cl #side a.mn .i{transform:none}
 .dfoot{display:none}
 #wrap{margin-left:var(--sw);transition:margin .2s}
 #main{padding:8px clamp(12px,2.2vw,32px) 80px;max-width:1680px;margin:0 auto}
@@ -149,7 +149,7 @@ input[type="checkbox"][data-trx-check] {
 <div id="app"><div id="scrim" onclick="closeDrawer()"></div><nav id="side"></nav><nav id="bnav"></nav><div id="wrap"><header id="top"><button class="ib" id="hb" onclick="openDrawer()" title="Menu"></button><div><div class="tt" id="tt"></div><div class="k" id="ts"></div></div><span class="spc"></span><div class="clk"><b id="clkT"></b><span class="k" id="clkD"></span></div><button class="g ib" id="sy" onclick="syncNow()" title="Sinkronisasi sekarang"></button><span class="lsm"></span><span class="swm"></span><div class="usr" onclick="go('setting')" title="Pengaturan akun"><span id="av"></span><div><b id="un"></b><div class="k" id="ur"></div></div></div></header><main id="main"></main></div></div>
 <script>
  
-const $=s=>document.querySelector(s);let TOKEN=null,S={},PAGE='dashboard',ST={};
+const $=s=>document.querySelector(s);var TOKEN=null,S={},PAGE='dashboard',ST={};
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(+n||0)).toLocaleString('id-ID');
 const dm=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -178,7 +178,7 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
 function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');if(S.me&&(PAGE==='dashboard'||PAGE==='analisis'))render()}
 const SW=()=>`<label class="sw" title="Mode gelap / terang"><input type="checkbox" class="tsw" onchange="toggleTheme()" ${document.documentElement.dataset.theme==='dark'?'checked':''}><span class="sl"><span class="a">${ic('sun')}</span><span class="b">${ic('moon')}</span></span></label>`;
 document.querySelectorAll('.swm').forEach(e=>e.innerHTML=SW());
-function toggleSide(){const a=$('#app');a.classList.toggle('cl');try{localStorage.setItem('sb',a.classList.contains('cl')?'1':'0')}catch(e){}}
+function toggleSide(){const a=$('#app');a.classList.toggle('cl');const cl=a.classList.contains('cl');try{localStorage.setItem('sb',cl?'1':'0')}catch(e){}const mn=$('#side a.mn');if(mn)mn.title=cl?X('Lebarkan menu','Expand menu'):X('Ciutkan menu','Collapse menu');setTimeout(fitValues,220)}
 async function syncNow(){const b=$('#sy');b.classList.add('spin');try{await reload(true);toast('Data dimuat ulang')}catch(e){}b.classList.remove('spin')}
 {let t='light';try{t=localStorage.getItem('th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}setTheme(t)}
 document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('num'))return;const p=el.selectionStart,n=el.value.slice(0,p).replace(/\D/g,'').length,d=el.value.replace(/\D/g,'');el.value=d?(+d).toLocaleString('id-ID'):'';let c=0,i=0;for(;i<el.value.length&&c<n;i++)if(/\d/.test(el.value[i]))c++;try{el.setSelectionRange(i,i)}catch(x){}});
@@ -420,13 +420,14 @@ function go(id){closeDrawer();const[p,t]=id.split(':');if (PAGE === 'transaksi' 
   }
   PAGE=p;if(t){if(p==='infaq'){ST.inf=ST.inf||{p:ym(),q:''};ST.inf.tab=t}if(p==='analisis'){ST.an=ST.an||{};ST.an.tab=t}if(p==='dana'){ST.dn=ST.dn||{};ST.dn.tab=t}}const g=MENU.find(x=>x.sub&&x.sub.some(s=>s[0].split(':')[0]===p));if(g){ST.open=ST.open||{};ST.open[g.g]=true}p==='audit'?reload(true):render()}
 function gclick(gid){const m=MENU.find(x=>x.g===gid),cur=curId();if($('#app').classList.contains('cl')&&innerWidth>820){go(m.sub[0][0]);return}ST.open=ST.open||{};ST.open[gid]=!isOpen(m,cur);render()}
-function render(){const cur=curId();let h=`<div class="brand"><span class="lg">S</span><div class="bt"><h1>SABS Finance</h1><small>Sulthon Aulia BS</small></div></div><a class="mn" title="Ciutkan menu" onclick="toggleSide()">${ic('chev')}<b>Ciutkan menu</b></a>`,title='',grp='';
+function render(){const cur=curId(),cl=$('#app').classList.contains('cl');let h=`<div class="brand"><span class="lg">S</span><div class="bt"><h1>SABS</h1><small>${X('Bidang Keuangan','Finance Division')}</small></div><a class="mn" role="button" tabindex="0" title="${cl?X('Lebarkan menu','Expand menu'):X('Ciutkan menu','Collapse menu')}" aria-label="Toggle menu" onclick="toggleSide()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSide()}">${ic('menu')}</a></div>`,title='',grp='';
 MENU.forEach(m=>{if(!m.sub){if(m.id===cur){title=m.l}h+=`<a title="${m.l}" class="${cur===m.id?'on':''}" onclick="go('${m.id}')">${ic(m.ic)}<b>${m.l}</b></a>`;return}
 const act=m.sub.some(s=>s[0]===cur),op=isOpen(m,cur);if(act){grp=m.l;title=m.sub.find(s=>s[0]===cur)[1]}
 h+=`<div class="gh ${act?'act':''} ${op?'op':''}" title="${m.l}" onclick="gclick('${m.g}')">${ic(m.ic)}<b>${m.l}</b>${ic('chevr').replace('class="i"','class="i ch"')}</div><div class="subs ${op?'op':''}">${m.sub.map(s=>`<a class="sb ${s[0]===cur?'on':''}" title="${s[1]}" onclick="go('${s[0]}')">${ic(s[2])}<b>${s[1]}</b></a>`).join('')}</div>`});
 h+=`<a title="Keluar" onclick="logout()">${ic('logout')}<b>Keluar</b></a><div class="dfoot">${SWL()}${SW()}</div>`;$('#side').innerHTML=h;bnav(cur);$('#hb').innerHTML=ic('menu');$('#fab').classList.toggle('on',can());$('#fab').innerHTML=ic('plus');
 $('#sy').innerHTML=ic('refresh');$('#tt').textContent=title;$('#ts').textContent=(grp?grp+' · ':'')+((S.PENGATURAN.find(x=>x.key==='nama_lembaga')||{}).value||'SABS')+' · sinkron '+String(S.serverTime).slice(11,16);$('#av').textContent=S.me.nama.charAt(0).toUpperCase();$('#un').textContent=S.me.nama;$('#ur').textContent=S.me.role;
-const fn=PAGES[PAGE];$('#main').innerHTML='';fn($('#main'));tick();L(document.body);window.scrollTo(0,0)}
+const fn=PAGES[PAGE];$('#main').innerHTML='';fn($('#main'));tick();L(document.body);fitValues();window.scrollTo(0,0)}
+function fitValues(){document.querySelectorAll('#main .grid .v,#main .trxp-k b').forEach(el=>{el.style.fontSize='';const av=el.clientWidth;if(!av||el.scrollWidth<=av)return;const cs=parseFloat(getComputedStyle(el).fontSize)||24;el.style.fontSize=Math.max(11.5,Math.floor(cs*(av/el.scrollWidth)*0.95))+'px'})}
 /* ===== Setoran: edit detail + atribut tambahan ===== */
 const atribut=()=>String(((S.PENGATURAN.find(x=>x.key==='atribut_infaq')||{}).value)||'').split(',').map(s=>s.trim()).filter(Boolean);
 async function upl(f){if(f.size>6e6){toast('File maks 6 MB',1);throw 0}const b=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)});return call('upload',{base64:b,mime:f.type,name:f.name})}
@@ -912,7 +913,10 @@ async function trxBulkSaveNow() {
 
   /* 1. MENU PEMBELAAN (INFAQ) */
   PAGES.infaq = m => {
-    const I = ST.inf = ST.inf || { p: ym(), tab: 'bulanan', q: '', st: '', sts: '', mt: '', akt: 'Aktif', sk: 'nama', sd: 1, iq: '', ist: '' };
+    const I = ST.inf = Object.assign({ p: ym(), tab: 'bulanan', q: '', st: '', sts: '', mt: '', akt: 'Aktif', sk: 'pegawai', sd: 1, iq: '', ist: '' }, ST.inf || {});
+    if (!I.akt) I.akt = 'Aktif';
+    if (!I.sk) I.sk = 'pegawai';
+    if (!I.sd) I.sd = 1;
     const w = can();
     const tabs = ['bulanan', 'rekap', 'tahunan'].map(x =>
       `<button class="${I.tab === x ? '' : 'g'}" onclick="ST.inf.tab='${x}';render()">${{ bulanan: 'Penyetoran Bulanan', rekap: 'Rekap Bulan', tahunan: 'Rekap Tahunan & Individu' }[x]}</button>`
@@ -938,7 +942,8 @@ async function trxBulkSaveNow() {
       // Terapkan Filter
       py = py.filter(item => {
         const x = item.raw;
-        if (I.akt === 'Aktif' && !(x.aktif === 'Aktif' || item.pd > 0)) return false;
+        if (I.akt === 'Aktif' && x.aktif !== 'Aktif') return false;
+        if (I.akt === 'AktifSetor' && !(x.aktif === 'Aktif' || item.pd > 0)) return false;
         if (I.akt === 'Nonaktif' && x.aktif === 'Aktif') return false;
         if (I.q && !x.nama.toLowerCase().includes(I.q.toLowerCase())) return false;
         if (I.st && (x.status_kepegawaian || '') !== I.st) return false;
@@ -948,15 +953,21 @@ async function trxBulkSaveNow() {
         return true;
       });
 
-      // Terapkan Sortir
+      // Terapkan Sortir (status pegawai selalu diikuti sortir nama A-Z)
       py.sort((a, b) => {
         let cmp = 0;
         if (I.sk === 'total') cmp = a.pd - b.pd;
         else if (I.sk === 'tgl') cmp = String(a.tgl).localeCompare(String(b.tgl));
         else if (I.sk === 'status') cmp = a.stLabel.localeCompare(b.stLabel, 'id');
-        else if (I.sk === 'pegawai') cmp = String(a.raw.status_kepegawaian || '').localeCompare(String(b.raw.status_kepegawaian || ''), 'id');
-        else cmp = String(a.raw.nama).localeCompare(String(b.raw.nama), 'id');
-        return cmp * (I.sd || 1);
+        else if (I.sk === 'pegawai') {
+          const sa = String(a.raw.status_kepegawaian || '').trim();
+          const sb = String(b.raw.status_kepegawaian || '').trim();
+          if (!sa && sb) cmp = 1;
+          else if (sa && !sb) cmp = -1;
+          else cmp = sa.localeCompare(sb, 'id');
+        } else cmp = String(a.raw.nama).localeCompare(String(b.raw.nama), 'id');
+        if (cmp !== 0) return cmp * (I.sd || 1);
+        return String(a.raw.nama).localeCompare(String(b.raw.nama), 'id');
       });
 
       const activeFlt = [I.q, I.st, I.sts, I.mt, I.akt !== 'Aktif' ? I.akt : ''].filter(Boolean).length;
@@ -985,11 +996,12 @@ async function trxBulkSaveNow() {
               <option value="KOSONG" ${I.mt === 'KOSONG' ? 'selected' : ''}>Belum dipilih</option>
             </select>
             <select onchange="ST.inf.akt=this.value;render()">
-              <option value="Aktif" ${I.akt === 'Aktif' ? 'selected' : ''}>Aktif & yang setor</option>
+              <option value="Aktif" ${I.akt === 'Aktif' ? 'selected' : ''}>Penyetor aktif</option>
+              <option value="AktifSetor" ${I.akt === 'AktifSetor' ? 'selected' : ''}>Aktif & yang setor</option>
               <option value="Semua" ${I.akt === 'Semua' ? 'selected' : ''}>Semua penyetor</option>
               <option value="Nonaktif" ${I.akt === 'Nonaktif' ? 'selected' : ''}>Hanya nonaktif</option>
             </select>
-            <button class="g s" onclick="ST.inf.q='';ST.inf.st='';ST.inf.sts='';ST.inf.mt='';ST.inf.akt='Aktif';ST.inf.sk='nama';ST.inf.sd=1;render()">Reset</button>
+            <button class="g s" onclick="ST.inf.q='';ST.inf.st='';ST.inf.sts='';ST.inf.mt='';ST.inf.akt='Aktif';ST.inf.sk='pegawai';ST.inf.sd=1;render()">Reset</button>
           </div>
           <div class="bar" style="margin-top:6px">
             <span class="k">Urutkan:</span>
@@ -2636,7 +2648,10 @@ async function trxBulkSaveNow() {
   // 5. Enhance Penyetoran Bulanan: filter belum lunas, tombol target massal, penanda kas terhapus, & tombol Slip
   const _origInfEnhance = PAGES.infaq;
   PAGES.infaq = function (m) {
-    const I = ST.inf = ST.inf || { p: ym(), tab: 'bulanan', q: '', st: '', sts: '', mt: '', akt: 'Aktif', sk: 'nama', sd: 1 };
+    const I = ST.inf = Object.assign({ p: ym(), tab: 'bulanan', q: '', st: '', sts: '', mt: '', akt: 'Aktif', sk: 'pegawai', sd: 1 }, ST.inf || {});
+    if (!I.akt) I.akt = 'Aktif';
+    if (!I.sk) I.sk = 'pegawai';
+    if (!I.sd) I.sd = 1;
     const isCustomUnpaid = I.tab === 'bulanan' && I.sts === '__BELUM_LUNAS__';
     if (isCustomUnpaid) I.sts = '';
 
@@ -4078,7 +4093,7 @@ const nav=(pg,fn)=>{DR.from=cur();DR.to=pg.split(':')[0];fn()};
 window.goPage=pg=>nav(pg,()=>go(pg));
 window.goTrx=o=>nav('transaksi',()=>{ST.f=Object.assign({q:'',a:'',b:'',pos:'',kat:'',jenis:'',met:'',min:'',max:'',ver:''},o);if(ST.t)ST.t.pg=0;ST.flo=true;go('transaksi')});
 window.goBk=(pos,a,z)=>nav('bukukas',()=>{ST.bk={pos:pos,a:a||'',z:z||'',q:'',dir:'',ord:'asc'};go('bukukas')});
-window.goInf=(p,tab,sts)=>nav('infaq',()=>{ST.inf=Object.assign(ST.inf||{q:''},{p:p||ym(),tab:tab||'bulanan',sts:sts||''});go('infaq:'+(tab||'bulanan'))});
+window.goInf=(p,tab,sts)=>nav('infaq',()=>{ST.inf=Object.assign({p:ym(),tab:'bulanan',q:'',st:'',sts:'',mt:'',akt:'Aktif',sk:'pegawai',sd:1},ST.inf||{},{p:p||ym(),tab:tab||'bulanan',sts:sts||''});go('infaq:'+(tab||'bulanan'))});
 const iso=s=>{const m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
 const posN=n=>S.MASTER_POS_DANA.find(p=>p.nama===String(n).trim());
 const mk=(el,fn)=>{if(!el)return;el.classList.add('dl');el.onclick=e=>{e.stopPropagation();fn(e)}};
@@ -5568,6 +5583,7 @@ body .trxp-menu{top:calc(100% + 8px);bottom:auto;background:var(--dlg,var(--card
       var sm = side.querySelector('.brand small'); if (sm) sm.textContent = X('Bidang Keuangan', 'Finance Division');
       var br = side.querySelector('.brand'), mn = side.querySelector('a.mn');
       if (br && mn && mn.parentNode !== br) br.appendChild(mn);
+      if (mn && mn.querySelector('svg')) { mn.innerHTML = ic('menu'); }
 
       var old = side.querySelector('.sfoot'); if (old) old.remove();
       var dark = document.documentElement.dataset.theme === 'dark';
@@ -5577,6 +5593,11 @@ body .trxp-menu{top:calc(100% + 8px);bottom:auto;background:var(--dlg,var(--card
         '<button type="button" class="' + (dark ? '' : 'on') + '" onclick="sfTheme(\'light\')" title="' + X('Terang', 'Light') + '">' + ic('sun') + '</button>' +
         '<button type="button" class="' + (dark ? 'on' : '') + '" onclick="sfTheme(\'dark\')" title="' + X('Gelap', 'Dark') + '">' + ic('moon') + '</button>' +
         '</div></div></div>');
+    }
+
+    var cmdb = document.getElementById('cmdb');
+    if (cmdb) {
+      cmdb.innerHTML = ic('search') + '<span class="cmdb-tx">' + X('Cari… (Ctrl+K)', 'Search… (Ctrl+K)') + '</span>';
     }
 
     if (main) {
@@ -6022,8 +6043,24 @@ tr.trxp-sel td{background:color-mix(in srgb,var(--ac) 16%,transparent)!important
     C.defaults.datasets.bar.categoryPercentage = .7;
     C.defaults.plugins.legend.labels.usePointStyle = true;
     C.defaults.plugins.legend.labels.pointStyle = 'circle';
-    C.defaults.plugins.legend.labels.boxWidth = 8;
+    C.defaults.plugins.legend.labels.boxWidth = 9;
+    C.defaults.plugins.legend.labels.padding = 10;
+    C.defaults.plugins.legend.labels.font = { size: 11.5 };
     if (C.overrides && C.overrides.doughnut) C.overrides.doughnut.cutout = '70%';
+    var fmtAx = function (v) {
+      var a = Math.abs(v);
+      if (a === 0) return '0';
+      if (a >= 1e9) return (v < 0 ? '-' : '') + 'Rp' + (a / 1e9).toFixed(a % 1e9 ? 1 : 0) + 'M';
+      if (a >= 1e6) return (v < 0 ? '-' : '') + 'Rp' + (a / 1e6).toFixed(a % 1e6 ? 1 : 0) + 'jt';
+      if (a >= 1e3) return (v < 0 ? '-' : '') + 'Rp' + Math.round(a / 1e3) + 'rb';
+      return (v < 0 ? '-' : '') + 'Rp' + a;
+    };
+    if (C.defaults.scales && C.defaults.scales.linear && C.defaults.scales.linear.ticks) {
+      C.defaults.scales.linear.ticks.callback = function (val) {
+        if (this && this.options && this.options.max === 100) return val + '%';
+        return fmtAx(val);
+      };
+    }
   }
 
   var setupDone = false;
@@ -6213,7 +6250,7 @@ th{color:var(--mu);font-weight:700}
   };
 
   /* resize/rotate: satu kali setelah selesai, bukan tiap piksel */
-  var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (window.S && S.me && window.bnav) bnav(curId()); }, 200); }, { passive: true });
+  var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (window.S && S.me && window.bnav) bnav(curId()); if (typeof fitValues === 'function') fitValues(); }, 200); }, { passive: true });
 
   /* ---------- 3. Tombol Kembali HP menutup dialog / laci, bukan keluar aplikasi ---------- */
   var depth = 0, popping = false;
@@ -6625,6 +6662,49 @@ tr.dlr:hover td{background:color-mix(in srgb,var(--ac) 7%,transparent)}
 #cr [data-cmd]{border-radius:12px!important;padding:10px 12px!important;margin-bottom:2px!important;border-bottom:0!important;transition:background-color .12s ease,color .12s ease}
 #cr [data-cmd].cmd-on,#cr [data-cmd]:hover{background:var(--pc);color:var(--opc)}
 #cr [data-cmd].cmd-on .k,#cr [data-cmd]:hover .k{color:var(--opc);opacity:.85}
+
+/* Ukuran angka KPI adaptif mengikuti lebar box */
+.grid>.card,.trxp-k{container-type:inline-size;min-width:0}
+.grid>.card .v,.trxp-k b{font-size:clamp(14px,11.5cqw,25px);line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+
+/* Desktop kenyamanan & tombol sandwich sidebar */
+@media(min-width:821px){
+ #app{--sw:252px}#app.cl{--sw:76px}
+ #side{inset:14px auto 14px 14px!important;width:calc(var(--sw) - 14px);padding:14px 10px!important;border:1px solid var(--ln)!important;border-radius:24px!important}
+ #app #side .brand{margin:2px 6px 12px;gap:10px}
+ #app #side .brand .lg{width:34px;height:34px;border-radius:11px;font-size:15px}
+ #app #side .brand a.mn{width:34px;height:34px;min-width:34px;border-radius:10px!important;background:var(--s2)!important;color:var(--tx)!important;border:0!important;margin:0 0 0 auto!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
+ #app #side .brand a.mn:hover{background:var(--pc)!important;color:var(--opc)!important}
+ #app #side .brand a.mn b{display:none!important}
+ #app.cl #side .brand{flex-direction:column;align-items:center;gap:8px;margin:2px 0 10px}
+ #app.cl #side .brand .lg{display:none!important}
+ #app.cl #side .brand a.mn{margin:0 auto!important}
+ #app #side a:not(.mn),#app #side a.sb{height:36px!important;padding:0 12px!important;gap:11px!important;font-size:13.5px!important;border-radius:12px!important;margin-bottom:2px}
+ #app #side a:not(.mn) .i{width:18px;height:18px}
+ #app:not(.cl) #side .gh{padding:12px 12px 4px!important;font-size:11px!important;text-transform:uppercase;letter-spacing:.05em;opacity:.78}
+ #app.cl #side .gh{height:36px!important;margin-bottom:2px}
+ .sfoot{padding:12px 6px 2px}
+
+ #top{position:sticky!important;top:0!important;height:58px!important;min-height:58px!important;padding:0 clamp(16px,2.2vw,32px)!important;background:var(--bg)!important;border-bottom:1px solid var(--ln)!important;z-index:31;gap:10px}
+ #top>*{position:static!important;top:auto!important}
+ #top #ts{display:block!important;font-size:12.5px;color:var(--mu);font-weight:500}
+ #top .clk{height:36px!important;padding:0 14px!important;border-radius:999px;background:var(--card);border:1px solid var(--ln);gap:8px}
+ #top .clk b{font-size:13.5px;font-weight:700}
+ #top .clk .k{font-size:12px}
+ #top button.ib{width:36px!important;height:36px!important;background:var(--card)!important;border:1px solid var(--ln)!important}
+ #top #cmdb{width:auto!important;height:36px!important;padding:0 14px!important;gap:8px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:var(--mu)}
+ #top #cmdb:hover{color:var(--tx);border-color:var(--ac)!important}
+ #main{padding:18px clamp(16px,2.2vw,32px) 64px!important;max-width:1760px}
+ #main h2{font-size:26px;margin:0 0 12px}
+ #main h2.has-sub{margin-bottom:4px}
+ .pg-sub{margin:0 0 16px;font-size:13.5px}
+ .card{border:1px solid var(--ln)!important;border-radius:22px!important;padding:18px 20px}
+ .grid>.card,.trxp-k{border-radius:18px!important;padding:14px 16px}
+ .card canvas{max-height:280px}
+}
+@media(max-width:820px){
+ #top #cmdb .cmdb-tx{display:none}
+}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
