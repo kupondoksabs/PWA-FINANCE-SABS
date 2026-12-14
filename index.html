@@ -6312,13 +6312,6 @@ th{color:var(--mu);font-weight:700}
     if (skipBack !== true && depth > 0 && !popping) { depth--; try { history.back(); } catch (x) {} }
     else if (skipBack === true && depth > 0) { depth--; popping = true; try { history.back(); } catch (x) {} setTimeout(function () { popping = false; }, 80); }
   };
-  addEventListener('popstate', function () {
-    popping = true;
-    if ($q('#mod').style.display === 'flex') { depth = Math.max(0, depth - 1); _cm(); }
-    else if ($q('#mnu.on')) { depth = Math.max(0, depth - 1); $q('#mnu').classList.remove('on'); document.body.style.overflow = ''; }
-    popping = false;
-  });
-
   /* ---------- 4. Tarik ke bawah untuk menutup dialog (bottom sheet) ---------- */
   (function () {
     var y0 = 0, dy = 0, on = false, box = null;
@@ -6771,6 +6764,55 @@ setInterval(saveSess,15000);
     }
   }
   if(window.S&&S.me) window.render();
+})();
+</script>
+<style>
+html,body{overscroll-behavior-y:contain}
+@media(pointer:coarse){
+  button.s{min-height:40px}button.ib{min-width:44px;min-height:44px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px}
+  button,a,.gh{-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}
+}
+</style>
+<script id="gestur-js">
+(function(){
+  if(window.top!==window.self) return; // di iframe Apps Script riwayat browser tidak bisa dipakai
+  var stack=[],last=null,mundur=false,keluar=0;
+  var r=window.render;
+  window.render=function(){
+    var out=r.apply(this,arguments),c=curId();
+    if(S&&S.me&&c!==last){ if(last&&!mundur){stack.push(last); if(stack.length>30)stack.shift()} last=c }
+    return out;
+  };
+  function guard(){ if(Date.now()<keluar)return; if(!history.state||!history.state.sabs) history.pushState({sabs:1},'') }
+  function kembali(){
+    var mod=document.getElementById('mod'),mnu=document.querySelector('#mnu.on');
+    if(mod.style.display==='flex'){closeM();return true}
+    if(mnu||document.body.classList.contains('dr')){closeDrawer(true);return true}
+    if(!TOKEN) return false;
+    var to=stack.pop()||(curId()!=='dashboard'?'dashboard':null);
+    if(!to) return false;
+    mundur=true;try{go(to);window.scrollTo(0,0)}finally{mundur=false;last=curId()}
+    return true;
+  }
+  addEventListener('popstate',function(e){
+    e.stopImmediatePropagation();
+    if(kembali()){guard();return}
+    keluar=Date.now()+2000; toast('Geser sekali lagi untuk keluar'); setTimeout(guard,2100);
+  },true);
+  ['click','touchend'].forEach(function(n){addEventListener(n,function(){keluar=0;guard()},true)});
+  guard();
+  // iPhone (mode aplikasi): geser dari tepi kiri = kembali
+  if(navigator.standalone){
+    var x0=null,y0=0;
+    addEventListener('touchstart',function(e){x0=e.touches[0].clientX<24?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true,capture:true});
+    addEventListener('touchend',function(e){
+      if(x0===null)return;var t=e.changedTouches[0];
+      if(t.clientX-x0>80&&Math.abs(t.clientY-y0)<60){e.stopImmediatePropagation();kembali()}
+      x0=null;
+    },{passive:true,capture:true});
+  }
+  if(S&&S.me) window.render();
 })();
 </script>
 </body>
