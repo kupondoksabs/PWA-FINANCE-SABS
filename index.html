@@ -188,7 +188,7 @@ const BL=()=>LANG==='en'?['January','February','March','April','May','June','Jul
 const bln=p=>BL()[+p.slice(5,7)-1]+' '+p.slice(0,4);
 function toast(m,bad){const t=$('#toast');t.textContent=trn(m);t.style.background=bad?'#d70015':'#1d1d1f';t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
 function busy(on){$('#load').style.width=on?'70%':'100%';if(!on)setTimeout(()=>$('#load').style.width='0',300)}
-function call(action,p){busy(1);return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{busy(0);ok(r)}).withFailureHandler(e=>{busy(0);const m=(e.message||String(e)).replace(/^Error:\s*/,'');if(m.includes('SESI_HABIS')){toast('Sesi habis, silakan login ulang',1);setTimeout(()=>location.reload(),1200)}else toast(m,1);no(e)}).api(TOKEN,action,p||{}))}
+function call(action,p){busy(1);return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{busy(0);ok(r)}).withFailureHandler(e=>{busy(0);const m=(e.message||String(e)).replace(/^Error:\s*/,'');if(m.includes('SESI_HABIS')){dropSess();toast('Sesi habis, silakan login ulang',1);setTimeout(()=>location.reload(),1200)}else toast(m,1);no(e)}).api(TOKEN,action,p||{}))}
 async function reload(){S=await call('bootstrap');prep();render()}
 function patch(tb,o,pk){pk=pk||'id';const a=S[tb],i=a.findIndex(x=>x[pk]===o[pk]);i<0?a.push(o):a[i]=o;prep();render()}
 function unpatch(tb,id){S[tb]=S[tb].filter(x=>x.id!==id);prep();render()}
@@ -214,7 +214,7 @@ for(const f of fields)if(f.r&&(o[f.k]===''||o[f.k]==null)){toast(f.l+' wajib dii
 try{await save(o);closeM()}catch(e){}}}
 function confirmD(msg,fn){modal(`<h3>Konfirmasi</h3><p>${msg}</p><div class="bar mact"><span class="sp"></span><button class="g" onclick="closeM()">Batal</button><button class="d" id="cok">Ya, lanjutkan</button></div>`);$('#cok').onclick=async()=>{try{await fn();closeM()}catch(e){}}}
 /* ===== auth & nav ===== */
-async function doLogin(){try{const r=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).login($('#lu').value.trim(),$('#lp').value));TOKEN=r.token;$('#login').style.display='none';$('#tm').style.display='none';$('#app').style.display='block';try{if(localStorage.getItem('sb')==='1')$('#app').classList.add('cl')}catch(e){}autoSide();IDLE.last=Date.now();await reload()}catch(e){$('#lerr').textContent=(e.message||'Gagal login').replace(/^Error:\s*/,'')}}
+async function doLogin(){try{const r=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).login($('#lu').value.trim(),$('#lp').value));TOKEN=r.token;saveSess();$('#login').style.display='none';$('#tm').style.display='none';$('#app').style.display='block';try{if(localStorage.getItem('sb')==='1')$('#app').classList.add('cl')}catch(e){}autoSide();IDLE.last=Date.now();await reload()}catch(e){$('#lerr').textContent=(e.message||'Gagal login').replace(/^Error:\s*/,'')}}
 const MENU=[{id:'dashboard',ic:'home',l:'Dashboard'},
 {g:'keuangan',ic:'bank',l:'Keuangan',sub:[['transaksi','Transaksi','receipt'],['bukukas','Buku Kas','book'],['pos','Pos Dana','wallet'],['kaskecil','Kas Kecil','coin'],['kategori','Kategori','tag'],['hutang','Hutang & Piutang','list']]},
 {g:'infaq',ic:'heart',l:'Pembelaan',sub:[['infaq:bulanan','Penyetoran Bulanan','calendar'],['infaq:rekap','Rekap Bulan','list'],['infaq:tahunan','Rekap Tahunan','users']]},
@@ -224,7 +224,7 @@ const MENU=[{id:'dashboard',ic:'home',l:'Dashboard'},
 {g:'kontrol',ic:'shield',l:'Kontrol',sub:[['warn','Peringatan','alert'],['setuju','Persetujuan','check'],['bukti','Bukti Hilang','camera'],['wewenang','Batas Wewenang','key']]},
 {g:'arsip',ic:'folder',l:'Arsip',sub:[['dok','Arsip Dokumen','folder'],['serah','Serah Terima','users']]},
 {g:'sistem',ic:'cog',l:'Sistem',sub:[['audit','Aktivitas','clock'],['setting','Pengaturan','cog']]}];
-async function logout(){try{await call('logout')}catch(e){}location.reload()}
+async function logout(){try{await call('logout')}catch(e){}dropSess();location.reload()}
 /* ===== tabel generik: sort + pagination ===== */
 function tbl(id,cols,rows,opt){opt=opt||{};const s=ST[id]=ST[id]||{sk:opt.sk||cols[0].k,sd:opt.sd||1,pg:0,ps:25};
 const sorted=rows.slice().sort((a,b)=>{const x=a[s.sk],y=b[s.sk];return (typeof x==='number'&&typeof y==='number'?x-y:String(x==null?'':x).localeCompare(String(y==null?'':y),'id'))*s.sd});
@@ -251,7 +251,7 @@ const mons=[...Array(12)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth
 const sum=(pp,j)=>tr.filter(t=>t.tanggal.slice(0,7)===pp&&t.jenis===j).reduce((a,t)=>a+t.nominal,0);
 mk('#c1',{type:'bar',data:{labels:mons.map(x=>BL()[+x.slice(5)-1].slice(0,3)+' '+x.slice(2,4)),datasets:[{label:trn('Pemasukan'),data:mons.map(x=>sum(x,'Pemasukan')),backgroundColor:'#34c759'},{label:trn('Pengeluaran'),data:mons.map(x=>sum(x,'Pengeluaran')),backgroundColor:'#ff453a'}]}});
 const sp=aktif.map(x=>({n:x.nama,v:saldo(x.id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
-mk('#c2',{type:'bar',data:{labels:sp.map(x=>x.n),datasets:[{label:'Saldo',data:sp.map(x=>x.v)}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{autoSkip:false}}}}});
+mk('#c2',{type:'bar',data:{labels:sp.map(x=>x.n),datasets:[{label:'Saldo',data:sp.map(x=>x.v)}]},options:{indexAxis:'y',aspectRatio:sp.length>7?.85:1.5,plugins:{legend:{display:false}},scales:{y:{ticks:{autoSkip:false,callback:function(v){const t=this.getLabelForValue(v);return t.length>18?t.slice(0,17)+'…':t}}}}}});
 const kat={};mt.filter(t=>t.jenis==='Pengeluaran').forEach(t=>kat[t.kategori]=(kat[t.kategori]||0)+t.nominal);
 mk('#c3',{type:'bar',data:{labels:Object.keys(kat),datasets:[{label:trn('Pengeluaran'),data:Object.values(kat),backgroundColor:'#0071e3'}]},options:{indexAxis:'y'}});
 const ip=[...new Set(S.DETAIL_PEMBAYARAN.map(d=>d.periode))].sort().slice(-12);
@@ -495,7 +495,7 @@ m.innerHTML=`<h2>Analisis Keuangan</h2>${flt}${body}`;charts(cf)};
 /* ===== FITUR v4: Hutang-Piutang + Login PIN ===== */
 const XA=['loadX','saveHutang','delHutang','bayarHutang','delCicilan','setPin','clearPin','saveTpl','delTpl','importTrx','saveMod','delMod','saveModBatch','setujuiTrx','tutupTahun','uploadDok'];
 const _call=call;
-call=function(a,p){if(!XA.includes(a))return _call(a,p);busy(1);return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{busy(0);ok(r)}).withFailureHandler(e=>{busy(0);const m=(e.message||String(e)).replace(/^Error:\s*/,'');if(m.includes('SESI_HABIS')){toast('Sesi habis, silakan login ulang',1);setTimeout(()=>location.reload(),1200)}else toast(m,1);no(e)}).apiX(TOKEN,a,p||{}))};
+call=function(a,p){if(!XA.includes(a))return _call(a,p);busy(1);return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{busy(0);ok(r)}).withFailureHandler(e=>{busy(0);const m=(e.message||String(e)).replace(/^Error:\s*/,'');if(m.includes('SESI_HABIS')){dropSess();toast('Sesi habis, silakan login ulang',1);setTimeout(()=>location.reload(),1200)}else toast(m,1);no(e)}).apiX(TOKEN,a,p||{}))};
 
 const HT=()=>S.HUTANG||[],CC=()=>S.CICILAN_HUTANG||[];
 const hSisa=h=>(+h.pokok||0)-CC().filter(c=>c.hutang_id===h.id).reduce((s,c)=>s+(+c.nominal||0),0);
@@ -516,7 +516,7 @@ let PINMODE=false;try{PINMODE=localStorage.getItem('pm')==='1'}catch(e){}
 function pinUI(){const p=$('#lp');p.placeholder=PINMODE?'PIN (4–8 angka)':'Password';p.inputMode=PINMODE?'numeric':'text';p.value='';$('#lpin').textContent=PINMODE?'Masuk dengan password':'Masuk dengan PIN'}
 function togPin(){PINMODE=!PINMODE;try{localStorage.setItem('pm',PINMODE?'1':'0')}catch(e){}pinUI()}
 $('#lerr').insertAdjacentHTML('beforebegin','<button class="g" id="lpin" style="width:100%;margin-top:8px" onclick="togPin()"></button>');pinUI();
-doLogin=async function(){try{const r=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[PINMODE?'loginPin':'login']($('#lu').value.trim(),$('#lp').value));TOKEN=r.token;$('#login').style.display='none';$('#tm').style.display='none';$('#app').style.display='block';try{if(localStorage.getItem('sb')==='1')$('#app').classList.add('cl')}catch(e){}autoSide();IDLE.last=Date.now();await reload()}catch(e){$('#lerr').textContent=(e.message||'Gagal login').replace(/^Error:\s*/,'')}};
+doLogin=async function(){try{const r=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[PINMODE?'loginPin':'login']($('#lu').value.trim(),$('#lp').value));TOKEN=r.token;saveSess();$('#login').style.display='none';$('#tm').style.display='none';$('#app').style.display='block';try{if(localStorage.getItem('sb')==='1')$('#app').classList.add('cl')}catch(e){}autoSide();IDLE.last=Date.now();await reload()}catch(e){$('#lerr').textContent=(e.message||'Gagal login').replace(/^Error:\s*/,'')}};
 function pinForm(){form('Atur PIN',[{k:'password',l:'Password saat ini',t:'password',r:1,w:1},{k:'pin',l:'PIN baru (4–8 angka)',t:'password',r:1},{k:'pin2',l:'Ulangi PIN',t:'password',r:1}],{},async o=>{if(o.pin!==o.pin2){toast('PIN tidak sama',1);throw 0}if(!/^\d{4,8}$/.test(o.pin)){toast('PIN harus 4–8 angka',1);throw 0}await call('setPin',{password:o.password,pin:o.pin});toast('PIN tersimpan');await reload()})}
 function pinDel(){form('Hapus PIN',[{k:'password',l:'Password saat ini',t:'password',r:1,w:1}],{},async o=>{await call('clearPin',{password:o.password});toast('PIN dihapus');await reload()})}
 {const _st=PAGES.setting;PAGES.setting=m=>{_st(m);m.insertAdjacentHTML('beforeend',`<div class="card"><h3>Login dengan PIN</h3><p class="k">PIN 4–8 angka (disarankan 6) sebagai alternatif password di halaman login. Setelah 5 kali salah, PIN akun itu terkunci 15 menit. Status: ${S.hasPin?'<span class="pill ok">Aktif</span>':'<span class="pill">Belum diatur</span>'}</p><div class="bar"><button onclick="pinForm()">${S.hasPin?'Ubah PIN':'Atur PIN'}</button>${S.hasPin?`<button class="g" onclick="pinDel()">Hapus PIN</button>`:''}</div></div>`)}}
@@ -6721,8 +6721,24 @@ body:not(.pp-inf):not(.trxp-has-sel) #fab.on{display:flex!important}
 #tugas,#chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #tugas button{flex:1 1 180px;height:auto;padding:12px 16px;text-align:left;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:14px}
 #tugas b{display:block;font-size:22px}
-#c2{min-height:340px}
+#tugas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#tugas button{display:block;min-width:0;white-space:normal;line-height:1.3;font-size:12.5px}
 </style>
+<script id="sesi-js">
+function saveSess(){try{if(TOKEN)sessionStorage.setItem('sabs_s',JSON.stringify({t:TOKEN,at:IDLE.last}))}catch(e){}}
+function dropSess(){TOKEN=null;try{sessionStorage.removeItem('sabs_s')}catch(e){}}
+addEventListener('pagehide',saveSess);
+document.addEventListener('visibilitychange',saveSess);
+setInterval(saveSess,15000);
+(async function(){
+  var x=null;try{x=JSON.parse(sessionStorage.getItem('sabs_s'))}catch(e){}
+  if(!x||!x.t)return;
+  var m=idleMin(); if(m>0&&Date.now()-x.at>m*6e4){dropSess();return}
+  TOKEN=x.t;IDLE.last=Date.now();
+  $('#login').style.display='none';$('#tm').style.display='none';$('#app').style.display='block';
+  try{if(localStorage.getItem('sb')==='1')$('#app').classList.add('cl')}catch(e){}
+  try{autoSide();await reload()}catch(e){ if(!TOKEN)return; dropSess();location.reload() }
+})();
+</script>
 <script id="v2-js">
 (function(){
   var r=window.render;
