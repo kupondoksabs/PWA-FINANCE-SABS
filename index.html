@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -6876,6 +6877,10 @@ html,body{overscroll-behavior-y:contain}
     }
   };
 })();
+(function () {
+  'use strict';
+  if (window.__FIX_REVIEW__) return;
+  window.__FIX_REVIEW__ = 1;
 </script>
 </body>
 </html>
