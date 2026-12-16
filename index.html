@@ -6857,5 +6857,25 @@ html,body{overscroll-behavior-y:contain}
   if(S&&S.me) window.render();
 })();
 </script>
+<style id="fix-cari-css">
+/* baris yang disembunyikan filter harus benar-benar hilang */
+#ib table.stk tr[data-p][style*="display: none"]{display:none!important}
+</style>
+<script id="fix-cari-js">
+(function(){
+  var lama = PAGES.infaq;
+  PAGES.infaq = function(m){
+    var I = ST.inf || {};
+    var q = (!I.tab || I.tab === 'bulanan') ? (I.q || '') : '';
+    if (q) I.q = '';                     // render semua baris dulu
+    try { lama(m); }
+    finally { if (q) ST.inf.q = q; }     // kembalikan kata kunci
+    if (q) {
+      var el = m.querySelector('#infQ');
+      if (el) { el.value = q; infLiveFilter(); }  // baru disaring
+    }
+  };
+})();
+</script>
 </body>
 </html>
