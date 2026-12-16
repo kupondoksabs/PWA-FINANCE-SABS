@@ -6877,10 +6877,102 @@ html,body{overscroll-behavior-y:contain}
     }
   };
 })();
+/* TAMBALAN index.html
 (function () {
   'use strict';
   if (window.__FIX_REVIEW__) return;
   window.__FIX_REVIEW__ = 1;
+
+  /* 1. Handler inline lama memakai variabel yang hanya ada di dalam IIFE -> ReferenceError saat kotak centang diklik */
+  window.TRX_SUPPRESS_NEXT_CLICK = false;
+
+  /* 2. Edit transaksi yang sudah direkonsiliasi: form langsung tertutup oleh closeM() milik confirmD */
+  window.editTrx = function (id, dup) {
+    var t = S.TRANSAKSI.find(function (x) { return x.id === id; });
+    if (!t) return;
+    if (t.transfer_id && !dup) { toast('Transfer tidak bisa diedit; hapus lalu buat ulang', 1); return; }
+    var recon = (S.REKONSILIASI || []).some(function (r) { return r.pos_id === t.pos_id && r.tanggal >= t.tanggal && r.status === 'Cocok'; });
+    var open = function () {
+      var c = Object.assign({}, t);
+      if (dup) { delete c.id; delete c.no_bukti; c.tanggal = today(); }
+      trxForm(c);
+    };
+    if (recon && !dup) confirmD('⚠ Transaksi ini sudah tercakup rekonsiliasi (cocok). Mengubahnya dapat membuat saldo tidak sesuai. Lanjutkan?',
+      async function () { closeM(); setTimeout(open, 0); });
+    else open();
+  };
+
+  /* 3. Validasi nominal > 0 (field number "wajib" menerima 0) dan transfer ke pos yang sama */
+  var _chk = window.trxChk;
+  window.trxChk = function (o, v) {
+    if (!(+o.nominal > 0)) { toast('Nominal harus lebih dari 0', 1); return false; }
+    return _chk.call(this, o, v);
+  };
+  var _call = window.call;
+  window.call = function (a, p) {
+    if (a === 'transfer' && p) {
+      if (p.dari === p.ke) { toast('Pos asal dan tujuan tidak boleh sama', 1); return Promise.reject(0); }
+      if (!(+p.nominal > 0)) { toast('Nominal harus lebih dari 0', 1); return Promise.reject(0); }
+    }
+    if (a === 'bayarHutang' && p && !(+p.nominal > 0)) { toast('Nominal harus lebih dari 0', 1); return Promise.reject(0); }
+    return _call.apply(this, arguments);
+  };
+
+  /* 4. Ekspor CSV: cegah formula injection di Excel (sel diawali = + - @) */
+  window.csv = function (name, head, rows) {
+    var q = function (v) {
+      var s = String(v == null ? '' : v);
+      if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    var b = new Blob(['\ufeff' + [head].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\n')], { type: 'text/csv' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.csv'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  };
+
+  /* 5. Terjemahan: pindah EN -> ID tidak mengembalikan teks (flag .on dicek pada objek yang salah) */
+  window.L = function (root) {
+    root = root || document.querySelector('#main') || document.body;
+    if (LANG !== 'en' && !window.L.on) return;
+    if (LANG === 'en') window.L.on = 1;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
+    while (w.nextNode()) ns.push(w.currentNode);
+    ns.forEach(function (n) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') return;
+      if (n._o === undefined) n._o = n.nodeValue;
+      var v = LANG === 'en' ? trn(n._o) : n._o;
+      if (n.nodeValue !== v) n.nodeValue = v;
+    });
+    root.querySelectorAll('[placeholder],[title],[data-l]').forEach(function (e) {
+      ['placeholder', 'title', 'data-l'].forEach(function (a) {
+        if (!e.hasAttribute(a)) return;
+        var k = '_o' + a;
+        if (e[k] === undefined) e[k] = e.getAttribute(a);
+        e.setAttribute(a, LANG === 'en' ? trn(e[k]) : e[k]);
+      });
+    });
+  };
+
+  /* 6. XSS tersimpan: kategori dokumen & kondisi aset dicetak tanpa esc() di dalam pill */
+  function safe(page, table, fields) {
+    var o = PAGES[page]; if (typeof o !== 'function') return;
+    PAGES[page] = function (m) {
+      var orig = S[table];
+      S[table] = (orig || []).map(function (r) { var c = Object.assign({}, r); fields.forEach(function (f) { c[f] = esc(c[f]); }); return c; });
+      try { return o.call(this, m); } finally { S[table] = orig; }
+    };
+  }
+  safe('dok', 'ARSIP_DOK', ['kategori']);
+  safe('aset', 'ASET', ['kondisi']);
+
+  /* 7. Panah <select> (data-URI di CSS asli rusak: tertulis "[image] xmlns=...") */
+  var st = document.createElement('style');
+  st.textContent = "select{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 12px center}";
+  document.head.appendChild(st);
+
+  if (S && S.me) render();
+})();
 </script>
 </body>
 </html>
