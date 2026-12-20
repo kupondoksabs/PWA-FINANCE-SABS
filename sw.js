@@ -1,6 +1,6 @@
 // Service worker: stale-while-revalidate untuk berkas aplikasi (buka instan, diperbarui di latar belakang).
 // Permintaan ke Apps Script (lintas origin) tidak pernah disentuh/di-cache.
-const CACHE = 'sabs-v11';
+const CACHE = 'sabs-v12';
 const SHELL = ['./', './index.html', './config.js', './bridge.js', './manifest.webmanifest', './icon-192.png'];
 
 self.addEventListener('install', e => e.waitUntil(
