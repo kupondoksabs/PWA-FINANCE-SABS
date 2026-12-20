@@ -7190,11 +7190,11 @@ a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,button:focus-visi
   /* --- seri data --- */
   ds.forEach(function(d,i){
    if(round){var len=(d.data||[]).length;d.backgroundColor=Array.apply(null,Array(len)).map(function(_,j){return PAL[j%PAL.length]});
-    d.borderColor=card;d.borderWidth=3;d.borderRadius=5;d.spacing=0;d.hoverOffset=6;d.hoverBorderColor=card;return}
+    d.borderColor=card;d.borderWidth=2;d.borderRadius=0;d.spacing=0;d.hoverOffset=6;d.hoverBorderColor=card;return}
    if(type==='bar'){
     d.backgroundColor=Array.isArray(d.backgroundColor)?(d.data||[]).map(function(_,j){return PAL[j%PAL.length]}):colorOf(d.backgroundColor,d.label,i);
-    d.borderRadius=stacked?0:(horiz?{topRight:6,bottomRight:6}:{topLeft:6,topRight:6});d.borderSkipped=false;
-    d.maxBarThickness=horiz?16:26;d.barPercentage=.8;d.categoryPercentage=.72}
+    d.borderRadius=0;d.borderSkipped=false;d.borderWidth=0;
+    d.maxBarThickness=horiz?20:34;d.barPercentage=.86;d.categoryPercentage=.72}
    if(type==='line'){
     var col=colorOf(d.borderColor,d.label,i);d.borderColor=col;d.borderWidth=2.5;d.cubicInterpolationMode='monotone';
     d.pointRadius=0;d.pointHoverRadius=5;d.pointHoverBorderWidth=2;d.pointHoverBackgroundColor='#fff';d.pointHoverBorderColor=col;
@@ -7220,7 +7220,7 @@ a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,button:focus-visi
    var sc=opt.scales=opt.scales||{},cat=horiz?'y':'x',val=horiz?'x':'y',b={};
    b[cat]={grid:{display:false,drawTicks:false},border:{color:ln},ticks:{color:mu,padding:8,maxRotation:0,autoSkip:!horiz,autoSkipPadding:4,font:{family:FONT,size:11}}};
    if(horiz)b[cat].ticks.callback=function(v){var t=String(this.getLabelForValue(v));return t.length>24?t.slice(0,23)+'…':t};
-   b[val]={beginAtZero:type==='bar',grid:{color:ln,lineWidth:1,drawTicks:false},border:{display:false,dash:[3,4]},ticks:{color:mu,padding:10,maxTicksLimit:6,font:{family:FONT,size:11}}};
+   b[val]={beginAtZero:type==='bar',grid:{color:ln,lineWidth:1,drawTicks:false},border:{display:false,dash:[]},ticks:{color:mu,padding:10,maxTicksLimit:6,font:{family:FONT,size:11}}};
    sc.x=merge(b.x,sc.x||{});sc.y=merge(b.y,sc.y||{});
   }
  }
